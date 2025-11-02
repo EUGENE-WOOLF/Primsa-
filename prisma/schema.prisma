@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User{
+  id String @id @default(uuid())
+  name String 
+  age Int
+  role Role @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  email String @unique
+  isAdmin Boolean   
+  posts Post[] @relation("AuthorPosts")
+  favPosts Post[] @relation("FavouritePosts")
+  userPreference UserPreference?
+  @@unique([name, age ])
+  @@index([email, isAdmin])
+}
+
+model UserPreference {
+  id String @id @default(uuid())
+  emailUpdates Boolean @default(true)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String @unique
+}
+
+model Post{
+  id String @id @default(uuid())
+  title String
+  averageRating Float
+  createdAt DateTime @default(now())
+  comment Json? 
+  authorId  String 
+  author User @relation("AuthorPosts",fields: [authorId], references: [id]  )
+  favouritedBy User? @relation("FavouritePosts", fields: [favouritedById], references: [id])
+  favouritedById String?
+  category Category[]
+  // @@id([createdAt, title])
+}
+
+model Category{
+  id String @id @default(uuid())
+  name String @unique
+  posts Post[]
+}
+
+enum Role{
+  ADMIN
+  USER
+  GUEST
+}
+//there are attributes like @unique , @default , @updatedAt etc. and then there are attributes like @relation , @map , @ignore etc.
